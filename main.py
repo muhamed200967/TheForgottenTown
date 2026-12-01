@@ -1,8 +1,8 @@
 import time
 import os
-import mysql
+import mariadb
 import pygame
-import mariabd
+
 
 
 
@@ -12,8 +12,8 @@ def get_db_connection():
         host ="100.122.194.88",
         port ="3306",
         user ="win_mysql",
-        password ="41008171"
-        database ="user_score"
+        password ="41008171",
+        database ="user_score",
     )
 
 
