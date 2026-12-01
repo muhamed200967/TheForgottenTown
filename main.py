@@ -1,8 +1,21 @@
 import time
 import os
+import mysql
 import pygame
+import mariabd
 
-pygame.mixer.init()
+
+
+def get_db_connection():
+    return mariabd.connect(
+        
+        host ="100.122.194.88",
+        port ="3306",
+        user ="win_mysql",
+        password ="41008171"
+        database ="user_score"
+    )
+
 
 def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
