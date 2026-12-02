@@ -3,6 +3,21 @@ import os
 import mariadb
 import pygame
 from dotenv import load_dotenv
+import time
+
+start_time = time.perf_counter()
+elapsed_second = round(time.perf_counter() - start_time)
+
+conn = get_db_connection()  # type: ignore
+cursor = conn.cursor()
+cursor.execute(
+    "INSERT INTO scores (player_name, complation_seconds) VALUE (%s %s)",
+    ("Husnain", elapsed_second),
+)
+conn.commit()
+cursor.close()
+conn.close()
+
 
 load_dotenv()
 
