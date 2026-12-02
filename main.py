@@ -2,20 +2,20 @@ import time
 import os
 import mariadb
 import pygame
+from dotenv import load_dotenv
 
-
-
+load_dotenv()
 
 def get_db_connection():
-    return mariabd.connect(
-        
-        host ="100.122.194.88",
-        port ="3306",
-        user ="win_mysql",
-        password ="41008171",
-        database ="user_score",
+    return mariadb.connect(
+        host=os.environ.get("DB_HOST", "localhost"),
+        port=int(os.environ.get("DB_PORT", 3306)),
+        user=os.environ.get("DB_USER"),
+        password=os.environ.get("DB_PASSWORD"),
+        database=os.environ.get("DB_NAME"),
     )
-
+        
+ 
 
 def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
