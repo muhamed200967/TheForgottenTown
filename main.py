@@ -118,6 +118,7 @@ def Examine():
     clear_screen()
     print("You duck into a bush right by the tower.")
     clear_screen()
+     
 
 
 def rickroll():
@@ -126,7 +127,8 @@ def rickroll():
     slow_print("Are you sure you want to enter?...", delay=0.07)
     input("Type yes to enter: ")
     slow_print("Are you really sure...", delay=0.07)
-    ("Type yes again: ")
+
+    slow_print("Type yes again: ", delay=0.10)
     slow_print("Kidding, you don't have a choice.", delay=0.07)
     time.sleep(0.8)
 
@@ -135,7 +137,7 @@ def rickroll():
     if os.path.exists("rickroll.mp3"):
         pygame.mixer.music.load("rickroll.mp3")
         pygame.mixer.music.play(start=43.0, loops=-1)
-
+        
     lyrics = [
         "Never gonna give you up",
         "Never gonna let you down",
