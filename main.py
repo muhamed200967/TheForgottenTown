@@ -21,7 +21,7 @@ def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
 
 
-def slow_print(text, delay=0.09):
+def slow_print(text, delay=0.10):
     for character in text:
         print(character, end="", flush=True)
         time.sleep(delay)
@@ -52,6 +52,7 @@ def main_menu():
     print("4. ...")
 
     choice = input("\nChoose an option: ").strip()
+    
 
     if choice == "1":
         slow_print("Your story begins...")
@@ -79,7 +80,7 @@ def save_score(player_name, completion_seconds):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "INSERT INTO scores (player_name, completion_seconds) VALUES (%s, %s)",
+            "INSERT INTO scores (player_name, score) VALUES (%s, %s)",
             (player_name, completion_seconds),
         )
         conn.commit()
@@ -108,17 +109,56 @@ def town_square():
 
     if choice == ".":
         slow_print("YOU WILL NOW BE TELEPORTED")
+        clear_screen()
         Examine()
 
 
 def Examine():
-    print("You walk out and look around—there's nothing but you and the tower.")
+    delay =1
+    slow_print("You walk out and look around—there's nothing but you and the tower.")
     clear_screen()
-    print("Suddenly a glare on the tower's clock from behind you appears.")
+    slow_print("Suddenly a glare on the tower's clock appers.")
     clear_screen()
-    print("You duck into a bush right by the tower.")
+    slow_print("suddenly the branches behind you start breaking")
     clear_screen()
-     
+    slow_print("You duck into a bush right by the tower.")
+    clear_screen()
+    slow_print(".", delay=1)
+    slow_print("." ,delay=1)
+    slow_print("." ,delay=1)
+
+    
+
+    print("CHOICES")
+
+    slow_print("yes")
+    print("or")
+    slow_print("no")
+
+    print("are you scared?")
+    choice = input("\n")
+    if choice == "yes":
+     slow_print("you watch as a slender tall figgure walks out from behind the trees "
+                   "his head poking out the trees, he stands about 5 meters away from you, "
+                   "listening,")
+    clear_screen()
+    slow_print("An hour passes by, the thing lft half an hoeur ago")
+    clear_screen()
+    slow_print("it's 11:47....")
+    clear_screen()
+
+    if choice == "no":
+        clear_screen()
+        slow_print("so you're not scared,")
+        clear_screen()
+        slow_print("the slender figgure hears a branch creek right over you, as he is inspecting you lett out an fart...") 
+        clear_screen()
+        slow_print("you died...", delay=0.12)
+        clear_screen()
+        Examine()
+
+
+        
 
 
 def rickroll():
@@ -155,5 +195,5 @@ def rickroll():
     pygame.mixer.music.stop()
 
 
-intro()
+
 main_menu()
