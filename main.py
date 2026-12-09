@@ -5,6 +5,7 @@ import pygame
 from dotenv import load_dotenv
 
 load_dotenv()
+current_player = ""
 
 
 def get_db_connection():
@@ -15,7 +16,6 @@ def get_db_connection():
         password=os.environ.get("DB_PASSWORD"),
         database=os.environ.get("DB_NAME"),
     )
-
 
 def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
@@ -49,17 +49,22 @@ def main_menu():
     print("\n1. Start Game")
     print("2. Credits")
     print("3. Exit")
-    print("4. ...")
+    print("4. Stage progress")
+    print("5. ...")
 
     choice = input("\nChoose an option: ").strip()
     
 
     if choice == "1":
+        global current_player
+        current_player = input("What is your name? ").strip()[:100] or "Player"
+        print(f"Welcome, {current_player}. Your choices will be saved as you play.")
+        time.sleep(1)
         slow_print("Your story begins...")
         start_time = time.perf_counter()
         town_square()
         elapsed_second = round(time.perf_counter() - start_time)
-        save_score("Husnain", elapsed_second)
+        save_score(current_player, elapsed_second)
     elif choice == "2":
         slow_print("Created by Husnain")
         input("\nPress ENTER to return...")
@@ -67,7 +72,11 @@ def main_menu():
     elif choice == "3":
         slow_print("Thank you for playing")
         return
-    elif choice in ("4", "..."):
+    elif choice == "4":
+        name = input("Player name to look up: ").strip()[:100]
+        show_progress(name)
+        main_menu()
+    elif choice in ("5", "..."):
         rickroll()
     else:
         slow_print("Invalid choice.")
@@ -76,17 +85,91 @@ def main_menu():
 
 
 def save_score(player_name, completion_seconds):
-    conn = get_db_connection()
-    cursor = conn.cursor()
+    conn = None
+    cursor = None
     try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
         cursor.execute(
-            "INSERT INTO scores (player_name, score) VALUES (%s, %s)",
+            "INSERT INTO scores (player_name, completion_seconds) VALUES (%s, %s)",
             (player_name, completion_seconds),
         )
         conn.commit()
+    except mariadb.Error as error:
+        print(f"Completion time could not be saved: {error}")
     finally:
-        cursor.close()
-        conn.close()
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+def save_choice(player_name, scene, choice):
+    """Save one selected story choice in MariaDB."""
+    if not player_name:
+        return
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            """CREATE TABLE IF NOT EXISTS player_progress (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                player_name VARCHAR(100) NOT NULL,
+                scene VARCHAR(100) NOT NULL,
+                choice VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_player_progress_name (player_name)
+            )"""
+        )
+        cursor.execute(
+            "INSERT INTO player_progress (player_name, scene, choice) VALUES (%s, %s, %s)",
+            (player_name, scene, choice),
+        )
+        conn.commit()
+    except mariadb.Error as error:
+        print(f"Progress could not be saved to the database: {error}")
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+def show_progress(player_name):
+    if not player_name:
+        print("Enter a player name to look up progress.")
+        input("Press ENTER to return...")
+        return
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT scene, choice, created_at FROM player_progress "
+            "WHERE player_name = %s ORDER BY id",
+            (player_name,),
+        )
+        choices = cursor.fetchall()
+        clear_screen()
+        print(f"Saved choices for {player_name}:")
+        if choices:
+            for scene, choice, created_at in choices:
+                print(f"- {scene}: {choice} ({created_at})")
+        else:
+            print("No saved choices found for that name.")
+    except mariadb.Error as error:
+        print(f"Could not load progress from the database: {error}")
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+    input("\nPress ENTER to return...")
 
 
 def town_square():
@@ -103,14 +186,35 @@ def town_square():
     slow_print("STORY OPTIONS...")
     print(".   Examine the clock closely")
     print("..  Explore a nearby spot")
-    print("... Hide and observe")
     choice = input("\nChoose an option: ").strip()
+    choice_description = {
+        ".": "Examine the clock closely",
+        "..": "Explore a nearby spot",
+    }.get(choice, f"Unavailable option: {choice}")
+    save_choice(current_player, "Town square", choice_description)
     clear_screen()
 
     if choice == ".":
-        slow_print("YOU WILL NOW BE TELEPORTED")
+        slow_print("YOU WILL NOW BE SENT TO THE TOWN")
         clear_screen()
         Examine()
+
+    elif choice == "..":
+        slow_print("YOU WILL NOW BE SENT TO THE FOREST")
+        Explore()
+    else:
+        slow_print("That choice is not available yet.")
+        input("\nPress ENTER to continue...")
+
+def Explore():
+      slow_print("You look around the forest only to see a bunch of eyes staring back")
+      clear_screen()
+      slow_print("you get a bit frightend but it is nothing to worry about")
+      clear_screen()
+      slow_print(" you hear somthing far away in the forest..")
+      clear_screen()
+      slow_print(" what is it")
+
 
 
 def Examine():
@@ -119,7 +223,7 @@ def Examine():
     clear_screen()
     slow_print("Suddenly a glare on the tower's clock appers.")
     clear_screen()
-    slow_print("suddenly the branches behind you start breaking")
+    slow_print("the branches behind you start breaking")
     clear_screen()
     slow_print("You duck into a bush right by the tower.")
     clear_screen()
@@ -136,7 +240,8 @@ def Examine():
     slow_print("no")
 
     print("are you scared?")
-    choice = input("\n")
+    choice = input("\n").strip().lower()
+    save_choice(current_player, "Clock encounter", choice)
     if choice == "yes":
      slow_print("you watch as a slender tall figgure walks out from behind the trees "
                    "his head poking out the trees, he stands about 5 meters away from you, "
@@ -146,6 +251,7 @@ def Examine():
     clear_screen()
     slow_print("it's 11:47....")
     clear_screen()
+    slow_print("the figure only show up when it's 11:47")
 
     if choice == "no":
         clear_screen()

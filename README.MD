@@ -1,13 +1,15 @@
 ﻿# The Forgotten Town
 
-A systery game writtenmall, text-based m in Python. The game introduces an empty town square, a clock stopped at 11:47, and a few choices to explore. It also includes a hidden music easter egg and records a completion time in a MariaDB database.
+A small, text-based mystery game written in Python. It introduces an empty town square, a clock stopped at 11:47, and choices to explore. It also includes a hidden music easter egg and records progress in MariaDB.
 
 ## What is implemented
 
 - A title introduction and command-line menu.
-- A town-square scene with story choices. The `.` choice starts the clock examination scene; the other displayed story choices are not implemented yet.
+- A town-square scene with story choices. The `.` choice starts the clock examination scene and `..` starts the forest scene.
 - A hidden menu option that plays the bundled `rickroll.mp3` audio when audio is available.
-- Saving the game completion time to a MariaDB `scores` table. The player name is currently set to `Husnain` in the code.
+- Asking for a player name before the game starts and saving each story choice to a MariaDB `player_progress` table.
+- Viewing saved choices from the `Stage progress` menu option.
+- Saving the game completion time to a MariaDB `scores` table.
 
 ## Requirements
 
@@ -39,6 +41,8 @@ CREATE TABLE scores (
 );
 ```
 
+The game creates the `player_progress` table automatically the first time a choice is saved. The database user needs permission to create tables as well as insert and read rows. Progress entries include the player's name, story scene, selected choice, and time saved.
+
 Set these connection values in a `.env` file in the project folder:
 
 ```dotenv
@@ -59,7 +63,7 @@ From the project folder, run:
 python main.py
 ```
 
-The game connects to MariaDB when it saves the completion time, so a working database connection is needed to complete a game without a database error. The `test_db.py` script can be run separately to check the connection and list database tables:
+The game connects to MariaDB when it saves choices and the completion time. If the database is unavailable, it shows a message and continues the story. The `test_db.py` script can be run separately to check the connection and list database tables:
 
 ```sh
 python test_db.py
